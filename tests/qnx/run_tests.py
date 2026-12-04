@@ -31,13 +31,18 @@ def sh(cmd, timeout=30):
     box = {}
 
     def go():
-        box["rc"] = qvs.run(CID, cmd, out=out, err=err)
+        try:
+            box["rc"] = qvs.run(CID, cmd, out=out, err=err)
+        except Exception as e:  # noqa: BLE001
+            box["error"] = e
 
     t = threading.Thread(target=go, daemon=True)
     t.start()
     t.join(timeout)
     if t.is_alive():
         raise TimeoutError(cmd)
+    if "error" in box:
+        raise box["error"]
     return box["rc"], out.getvalue().decode(errors="replace"), err.getvalue().decode(errors="replace")
 
 
