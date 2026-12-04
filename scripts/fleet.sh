@@ -19,10 +19,12 @@ for i in $(seq 1 "$n"); do
 done
 trap 'kill $pids 2>/dev/null' EXIT
 for i in $(seq 1 "$n"); do python3 "$repo/host/qvs.py" --cid $((i + 2)) wait --timeout 90 2>/dev/null; done
+tests=""
 for i in $(seq 1 "$n"); do
   cid=$((i + 2))
   ( python3 "$repo/tests/qnx/run_tests.py" $cid > /tmp/fleet-cid$cid.out 2>&1
     echo "CID $cid: $(python3 "$repo/host/qvs.py" --cid $cid run uname -n -r) - $(tail -1 /tmp/fleet-cid$cid.out)" ) &
+  tests="$tests $!"
 done
-wait $(jobs -p | tail -n "$n") 2>/dev/null
-wait
+wait $tests
+kill $pids 2>/dev/null

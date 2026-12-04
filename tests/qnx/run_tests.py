@@ -17,6 +17,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "host"))
 import qvs  # noqa: E402
 
 CID = int(sys.argv[1]) if len(sys.argv) > 1 else 3
+# host-side ports and temp files are per CID so several VMs can be tested at once
+BASE = 20000 + CID * 100
+TMP = f"/tmp/qvs-test-cid{CID}"
+os.makedirs(TMP, exist_ok=True)
 results = []
 
 
@@ -91,7 +95,7 @@ def _():
 
 @test("guest connects out to the host (CID 2)")
 def _():
-    ls = host_listener(7101)
+    ls = host_listener(BASE + 1)
     box = {}
 
     def accept():
@@ -101,7 +105,7 @@ def _():
 
     t = threading.Thread(target=accept)
     t.start()
-    rc, _, err = sh("echo hello-from-qnx | vsock-cat 2 7101")
+    rc, _, err = sh(f"echo hello-from-qnx | vsock-cat 2 {BASE + 1}")
     t.join(15)
     ls.close()
     assert rc == 0, err
@@ -112,33 +116,33 @@ def _():
 @test("1 MiB host -> guest listener, poll() path, checksum matches")
 def _():
     data = os.urandom(1 << 20)
-    threading.Thread(target=lambda: sh("vsock-cat -l 7102 > /tmp/in.bin", timeout=30), daemon=True).start()
+    threading.Thread(target=lambda: sh(f"vsock-cat -l {BASE + 2} > /tmp/in.bin", timeout=30), daemon=True).start()
     time.sleep(0.5)
     s = socket.socket(socket.AF_VSOCK, socket.SOCK_STREAM)
     s.settimeout(10)
-    s.connect((CID, 7102))
+    s.connect((CID, BASE + 2))
     s.sendall(data)
     s.shutdown(socket.SHUT_WR)
     recv_all(s)
     s.close()
     time.sleep(0.5)
-    qvs.pull(CID, "/tmp/in.bin", "/tmp/in.back")
-    assert zlib.crc32(open("/tmp/in.back", "rb").read()) == zlib.crc32(data)
+    qvs.pull(CID, "/tmp/in.bin", f"{TMP}/in.back")
+    assert zlib.crc32(open(f"{TMP}/in.back", "rb").read()) == zlib.crc32(data)
 
 
 @test("connect to a port nobody listens on fails with ECONNREFUSED")
 def _():
-    rc, _, err = sh("vsock-cat 2 7199 </dev/null")
+    rc, _, err = sh(f"vsock-cat 2 {BASE + 99} </dev/null")
     assert rc != 0 and "refused" in err.lower(), (rc, err)
 
 
 @test("host closes mid-stream: guest reader sees end of stream, driver keeps running")
 def _():
-    threading.Thread(target=lambda: sh("vsock-cat -l 7103 > /tmp/half.bin; echo done > /tmp/half.done",
+    threading.Thread(target=lambda: sh(f"vsock-cat -l {BASE + 3} > /tmp/half.bin; echo done > /tmp/half.done",
                                        timeout=30), daemon=True).start()
     time.sleep(0.5)
     s = socket.socket(socket.AF_VSOCK, socket.SOCK_STREAM)
-    s.connect((CID, 7103))
+    s.connect((CID, BASE + 3))
     s.sendall(b"x" * 10000)
     s.close()  # no shutdown first
     time.sleep(1.0)
@@ -148,10 +152,10 @@ def _():
 
 @test("Ctrl-C on a blocked read returns at once (unblock handler)")
 def _():
-    ls = host_listener(7104)
+    ls = host_listener(BASE + 4)
     holder = {}
     threading.Thread(target=lambda: holder.setdefault("c", ls.accept()), daemon=True).start()
-    rc, out, _ = sh("vsock-cat 2 7104 </dev/null & p=$!; sleep 1; kill -INT $p; sleep 0.5; "
+    rc, out, _ = sh(f"vsock-cat 2 {BASE + 4} </dev/null & p=$!; sleep 1; kill -INT $p; sleep 0.5; "
                     "kill -0 $p 2>/dev/null && echo still-running || echo gone")
     ls.close()
     assert "gone" in out, out
