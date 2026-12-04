@@ -1,0 +1,57 @@
+SeaBIOS (version 1.16.3-debian-1.16.3-2)
+Booting from ROM..
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+# ---> Starting devb
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB---> Mounting file systems
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Starting Networking
+if_up: tries exhausted
+ifconfig: interface vtnet0 does not exist
+no valid interfaces found
+---> Starting sshd
+---> Starting misc
+vsockd: virtio device 1af4:1053 at bdf 0x20, irq 11, notify mult 4
+vsockd: /dev/vsock ready, guest CID 3, interrupt driven
+vsockd: listening on port 5000
+vsock-agent: listening on vsock 3:5000
+To exit QEMU, type <ctrl>a x
+Process count:25
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+vsockd: accepted request from 2:4185409907 on port 5000
+vsockd: accepted request from 2:4185409910 on port 5000
+vsockd: accepted request from 2:4185409911 on port 5000
+vsockd: accepted request from 2:4185409912 on port 5000
+vsockd: accepted request from 2:4185409913 on port 5000
+vsockd: accepted request from 2:4185409914 on port 5000
+vsockd: accepted request from 2:4185409915 on port 5000
+vsockd: accepted request from 2:4185409916 on port 5000
+vsockd: accepted request from 2:4185409917 on port 5000
+vsockd: accepted request from 2:4185409918 on port 5000
+vsockd: accepted request from 2:4185409919 on port 5000
+vsockd: accepted request from 2:4185409920 on port 5000
+vsockd: accepted request from 2:4185409921 on port 5000
+vsockd: accepted request from 2:4185409922 on port 5000
+vsockd: accepted request from 2:4185409923 on port 5000
+vsockd: accepted request from 2:4185409924 on port 5000
+vsockd: accepted request from 2:4185409925 on port 5000
+vsockd: accepted request from 2:4185409926 on port 5000
+vsockd: accepted request from 2:4185409927 on port 5000
+vsockd: accepted request from 2:4185409928 on port 5000
+vsockd: accepted request from 2:4185409929 on port 5000
+vsockd: accepted request from 2:4185409930 on port 5000
+vsockd: accepted request from 2:4185409931 on port 5000
+vsockd: accepted request from 2:4185409932 on port 5000
+vsockd: accepted request from 2:4185409933 on port 5000
+vsockd: accepted request from 2:4185409934 on port 5000
+vsockd: accepted request from 2:4185409935 on port 5000
+vsockd: accepted request from 2:4185409936 on port 5000
+vsockd: accepted request from 2:4185409937 on port 5000

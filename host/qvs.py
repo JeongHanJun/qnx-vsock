@@ -140,7 +140,7 @@ def main():
     ap.add_argument("--cid", type=int, default=int(os.environ.get("QVS_CID", "3")))
     ap.add_argument("--port", type=int, default=5000)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("run"); p.add_argument("command", nargs="+")
+    p = sub.add_parser("run"); p.add_argument("command", nargs=argparse.REMAINDER)
     p = sub.add_parser("push"); p.add_argument("local"); p.add_argument("remote")
     p = sub.add_parser("pull"); p.add_argument("remote"); p.add_argument("local")
     p = sub.add_parser("wait"); p.add_argument("--timeout", type=float, default=60)

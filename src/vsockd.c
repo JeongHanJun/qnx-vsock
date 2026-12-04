@@ -382,7 +382,7 @@ static void reply_accept(struct conn *l, rcvid_t rcvid)
     c->deadline = now_ns() + ADOPT_TIMEOUT; /* must be adopted soon */
 
     struct {
-        io_devctl_reply_t       o;
+        struct _io_devctl_reply       o;
         struct vsock_accept_res r;
     } rep;
     memset(&rep, 0, sizeof(rep));
@@ -450,7 +450,7 @@ static void handle_pkt(const struct vsock_hdr *h, const uint8_t *payload)
             c->state = ST_CONNECTED;
             if (c->cn_rcvid != 0) {
                 struct {
-                    io_devctl_reply_t o;
+                    struct _io_devctl_reply o;
                     struct vsock_addr a;
                 } rep;
                 memset(&rep, 0, sizeof(rep));
@@ -706,7 +706,7 @@ static int vs_close_ocb(resmgr_context_t *ctp, void *reserved, struct vs_ocb *o)
     if (o->c != NULL) {
         iofunc_notify_remove(ctp, o->c->notify);
     }
-    return iofunc_close_ocb_default(ctp, reserved, o);
+    return iofunc_close_ocb_default(ctp, reserved, &o->hdr);
 }
 
 static int vs_read(resmgr_context_t *ctp, io_read_t *msg, struct vs_ocb *o)
@@ -1054,7 +1054,7 @@ int main(int argc, char **argv)
     iofuncs.unblock   = vs_unblock;
     iofuncs.close_ocb = vs_close_ocb;
 
-    static iofunc_funcs_t  ocb_funcs = { _IOFUNC_NFUNCS, vs_ocb_calloc, vs_ocb_free };
+    static iofunc_funcs_t  ocb_funcs = { .nfuncs = _IOFUNC_NFUNCS, .ocb_calloc = vs_ocb_calloc, .ocb_free = vs_ocb_free };
     static iofunc_mount_t  mount;
     memset(&mount, 0, sizeof(mount));
     mount.funcs = &ocb_funcs;
