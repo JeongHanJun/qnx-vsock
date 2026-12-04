@@ -1,0 +1,12 @@
+$ qvs run uname -a
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+$ qvs run ifconfig -l
+enc0 lo0 pflog0 pfsync0
+$ qvs push hello /tmp/hello
+/tmp/hello -> cid 3:/tmp/hello (9248 bytes)
+$ qvs run /tmp/hello
+hello from QNX: pid 364566, 2 CPU(s), built with qcc
+$ qvs run "pidin -p vsockd -f anJ"
+     pid name                                                                             STATE          
+  274451 system/bin/vsockd                                                                RECEIVE        
+  274451 system/bin/vsockd                                                                INTR           
