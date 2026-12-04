@@ -37,7 +37,7 @@ struct vs_ocb;
 int g_verbose = 0;
 
 #define CONN_RXBUF        (256u * 1024u)
-#define MAX_BACKLOG       32
+#define MAX_BACKLOG       128
 #define QUEUE_MAX         128
 #define CONNECT_TIMEOUT   (2ull * 1000000000ull)
 #define CLOSE_TIMEOUT     (2ull * 1000000000ull)

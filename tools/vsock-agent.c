@@ -55,10 +55,17 @@ static int read_all(int fd, void *buf, size_t n)
 
 static int send_frame(int fd, char type, const void *data, uint32_t len)
 {
+    /* header and payload in one write, so each frame leaves as full-size packets */
+    static unsigned char buf[5 + 65536];
     unsigned char h[5] = { (unsigned char)type, len & 0xff, (len >> 8) & 0xff,
                            (len >> 16) & 0xff, (len >> 24) & 0xff };
+    if (len <= 65536) {
+        memcpy(buf, h, 5);
+        if (len) memcpy(buf + 5, data, len);
+        return write_all(fd, buf, 5 + len);
+    }
     if (write_all(fd, h, 5) < 0) return -1;
-    return len ? write_all(fd, data, len) : 0;
+    return write_all(fd, data, len);
 }
 
 static int recv_frame(int fd, char *type, char **data, uint32_t *len)
@@ -186,7 +193,7 @@ static void do_get(int fd, const char *path)
         send_error(fd, path);
         return;
     }
-    char buf[16384];
+    static char buf[65536];
     ssize_t n;
     while ((n = read(f, buf, sizeof(buf))) > 0) {
         if (send_frame(fd, 'D', buf, (uint32_t)n) < 0) break;
@@ -223,7 +230,7 @@ int main(int argc, char **argv)
     signal(SIGCHLD, SIG_IGN); /* serving children reap themselves */
     signal(SIGPIPE, SIG_IGN);
 
-    int lfd = vsock_listen(port, 16);
+    int lfd = vsock_listen(port, 128);
     if (lfd < 0) {
         perror("vsock_listen");
         return 1;
