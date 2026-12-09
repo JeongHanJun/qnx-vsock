@@ -1,0 +1,17 @@
+Subject: [PATCH] ringbuf: wrap the head index without a modulo
+
+The bug shown in the demo: the head wraps at RB_CAP - 1 instead of RB_CAP,
+so one slot is skipped and t_ringbuf_wrap fails ("frame 7 came out as 0").
+Fix: compare with RB_CAP (or keep the modulo).
+
+--- a/examples/ci/src/ringbuf.c
++++ b/examples/ci/src/ringbuf.c
+@@ -7,7 +7,7 @@ int rb_push(struct ringbuf *rb, int v)
+ {
+     if (rb->count == RB_CAP) return -1;
+     rb->buf[rb->head] = v;
+-    rb->head = (rb->head + 1) % RB_CAP;
++    if (++rb->head == RB_CAP - 1) rb->head = 0;   /* no modulo */
+     rb->count++;
+     return 0;
+ }
