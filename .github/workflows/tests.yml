@@ -1,0 +1,53 @@
+# What can run without a QNX licence runs here on every push:
+#  - the virtio transport (src/virtio_pci.c, the file vsockd uses) against QEMU's real
+#    vhost-vsock-pci device, driven from a tiny Linux guest
+#  - vsock-agent and the host tool qvs, over Linux vsock loopback
+# The QNX end-to-end suite (tests/qnx) needs QNX SDP 8.0 and runs locally; see docs/test-runs/.
+name: tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  transport:
+    name: virtio transport vs QEMU vhost-vsock
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install QEMU and busybox
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-system-x86 busybox-static cpio
+      - name: Fetch a generic Linux kernel for the guest
+        run: |
+          cd /tmp
+          pkg=$(apt-cache depends linux-image-generic | awk '/Depends: linux-image-[0-9]/ {print $2; exit}')
+          apt-get download "$pkg"
+          dpkg-deb -x "$pkg"_*.deb k
+          ls -l k/boot/vmlinuz-*
+      - name: Load vhost_vsock
+        run: |
+          sudo modprobe vhost_vsock
+          ls -l /dev/vhost-vsock /dev/kvm
+      - name: Echo 1 B to 3 MiB through the driver's transport code
+        run: sudo GUEST_KERNEL="$(ls /tmp/k/boot/vmlinuz-*)" sh tests/linux-guest/build_and_run.sh
+
+  agent:
+    name: agent protocol and host tool
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile check of the Python tools
+        run: python3 -m py_compile host/qvs.py tests/qnx/run_tests.py tests/linux-guest/check.py
+      - name: Load vsock loopback
+        run: sudo modprobe vsock_loopback
+      - name: run, push, pull, exit status, stderr over vsock
+        run: sh tests/linux-shim/run.sh
