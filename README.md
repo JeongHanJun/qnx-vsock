@@ -133,8 +133,8 @@ against QEMU's real `vhost-vsock-pci` device from a tiny Linux guest, echoing 1 
 so I run it locally and commit the output to [docs/test-runs/](docs/test-runs/).
 
 `qvs bench` measures this project's own path (host, vsockd, agent) on my laptop under QEMU/KVM: a command
-round trip takes about 6 to 7 ms (median of 20), and copying 16 MiB runs at about 160 to 200 MiB/s into
-the VM and 95 to 130 MiB/s out of it, depending on the run. These are numbers for this code, not for QNX.
+round trip takes about 6 to 7 ms (median of 20), and copying 16 MiB runs at about 160 to 260 MiB/s into
+the VM and 95 to 140 MiB/s out of it, depending on the run. These are numbers for this code, not for QNX.
 
 ## How it works
 
