@@ -1,0 +1,36 @@
+QNX end-to-end run, 2026-12-09
+Host: Ubuntu 24.04 under WSL2 (Windows 11), QEMU 8.2.2 with KVM
+Guest: QNX SDP 8.0 x86_64 image from scripts/build-image.sh, started by scripts/run-vm.sh 3 (-nic none)
+Commit: cba9e75 (driver and tools unchanged since)
+
+$ python3 host/qvs.py --cid 3 run uname -a
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+
+$ python3 tests/qnx/run_tests.py 3
+ok    guest is QNX 8.0 and has no network card (16 ms)
+ok    exit status and stderr come back (7 ms)
+ok    200000 lines of output arrive complete (39 ms)
+ok    guest connects out to the host (CID 2) (14 ms)
+ok    1 MiB host -> guest listener, poll() path, checksum matches (1024 ms)
+ok    connect to a port nobody listens on fails with ECONNREFUSED (10 ms)
+ok    host closes mid-stream: guest reader sees end of stream, driver keeps running (1518 ms)
+ok    Ctrl-C on a blocked read returns at once (unblock handler) (1515 ms)
+ok    50 parallel commands, all answered (393 ms)
+ok    driver killed and restarted: new connections work again (2747 ms)
+
+10 of 10 tests passed (QNX 8.0 x86_64 on QEMU/KVM, CID 3)
+
+A client blocked in accept() is REPLY-blocked on vsockd (deferred reply):
+$ python3 host/qvs.py --cid 3 run 'vsock-cat -l 7100 > /dev/null 2>&1 < /dev/null & sleep 1; pidin -p vsock-cat; pidin -p vsockd; slay -f vsock-cat'
+     pid tid name                         prio STATE          Blocked
+ 1294358   1 system/bin/vsock-cat          10r REPLY          1236994
+     pid tid name                         prio STATE          Blocked
+ 1236994   1 system/bin/vsockd             10r RECEIVE        1
+ 1236994   2 system/bin/vsockd            254i INTR
+
+$ python3 host/qvs.py --cid 3 bench --mb 16
+run 'true' round trip: median 5.7 ms, worst 8.9 ms (20 runs)
+push 16 MiB: 163.9 MiB/s   pull: 95.7 MiB/s   data identical: True
+measured on QEMU/KVM; these are numbers for this project's code, not for QNX itself
+
+Stripped sizes (ntox86_64-strip): vsockd 26456 bytes, vsock-agent 14096 bytes.
